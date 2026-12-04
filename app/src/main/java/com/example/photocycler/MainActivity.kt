@@ -30,7 +30,6 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.ImageLoader
 import coil.compose.AsyncImage
@@ -50,7 +49,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        setContent { MaterialTheme(colorScheme = darkColorScheme()) { App() } }
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                CompositionLocalProvider(LocalContentColor provides Color.White) { App() }
+            }
+        }
     }
 }
 
@@ -168,7 +171,7 @@ fun Slideshow(source: List<Media>, seconds: Int) {
 @Composable
 fun VideoPlayer(uri: Uri) {
     val ctx = LocalContext.current
-    val player = remember(uri) {
+    val exo = remember(uri) {
         ExoPlayer.Builder(ctx).build().apply {
             setMediaItem(MediaItem.fromUri(uri))
             repeatMode = Player.REPEAT_MODE_ONE
@@ -176,14 +179,13 @@ fun VideoPlayer(uri: Uri) {
             prepare(); playWhenReady = true
         }
     }
-    DisposableEffect(player) { onDispose { player.release() } }
+    DisposableEffect(exo) { onDispose { exo.release() } }
     AndroidView(
         factory = { PlayerView(it).apply {
             useController = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-            this.player = player
+            this.player = exo
         } },
-        update = { it.player = player },
+        update = { it.player = exo },
         modifier = Modifier.fillMaxSize()
     )
 }
